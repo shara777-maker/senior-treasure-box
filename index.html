@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf5f0">
+<title>高齡者百寶箱｜Senior Learning Treasure Box</title>
+<style>
+:root{
+  --green:#477b68;--light:#edf5f0;--cream:#fffaf0;
+  --ink:#263b35;--gold:#e9bd69;--white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--light);color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+  font-size:19px;line-height:1.65;
+}
+header{
+  background:linear-gradient(120deg,#477b68,#78a58c);
+  color:white;padding:28px 20px;text-align:center;
+}
+header h1{font-size:clamp(27px,5vw,38px);margin:0}
+header p{margin:8px 0 0}
+main{max-width:1000px;margin:auto;padding:20px}
+section,.panel{
+  background:white;border-radius:20px;padding:22px;
+  margin:18px 0;box-shadow:0 3px 14px #294b3510;
+}
+h2{font-size:25px;margin:0 0 15px;color:var(--green)}
+h3{font-size:21px;margin:8px 0}
+button,select,input,textarea{
+  font:inherit;border-radius:12px;
+}
+button{
+  background:var(--green);color:white;border:0;
+  padding:13px 20px;min-height:52px;cursor:pointer;
+  margin:5px 4px 5px 0;
+}
+button:hover{filter:brightness(.94)}
+button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.secondary{background:#e8f0eb;color:#284c3d}
+button.gold{background:#e8bd6c;color:#443516}
+select,input,textarea{
+  border:2px solid #cbd9d0;padding:12px;background:white;
+  color:var(--ink);max-width:100%;
+}
+textarea{width:100%;min-height:100px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tile{
+  border:2px solid #e2ece5;border-radius:16px;padding:17px;
+  background:#fbfdfb;
+}
+.tile button{width:100%}
+.big{font-size:27px;font-weight:bold}
+.word{font-size:30px;color:var(--green);font-weight:bold}
+.muted{color:#60736a;font-size:16px}
+#message{padding:12px;background:#f5f3e9;border-radius:12px;min-height:48px}
+.option{display:block;width:100%;text-align:left;background:#edf5f0;color:#263b35}
+.option.correct{background:#d9efdf}
+.option.wrong{background:#f8e8df}
+footer{text-align:center;padding:25px;color:#62736b;font-size:15px}
+.hidden{display:none!important}
+.progress{height:14px;background:#e7eee9;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:#6caa85;width:0%}
+@media(max-width:600px){
+ main{padding:12px}
+ section,.panel{padding:17px}
+ button{width:100%;margin:5px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:42px">🌷 📚 🎵</div>
+  <h1 id="siteTitle">高齡者百寶箱</h1>
+  <p id="siteSubtitle">一起學習英語、閱讀文學，享受美好生活</p>
+  <p>Senior English & Western Literature Learning Treasure Box</p>
+</header>
+
+<main>
+<section>
+  <h2 id="welcomeTitle">歡迎來到學習百寶箱！</h2>
+  <p id="welcomeText">每天學一點點，就是很棒的進步。沒有考試壓力，可以隨時休息、重來。</p>
+  <label for="language" id="languageLabel">選擇介面語言：</label>
+  <select id="language" onchange="changeLanguage()">
+    <option value="zh">繁體中文</option>
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+    <option value="ja">日本語</option>
+  </select>
+</section>
+
+<section>
+  <h2 id="levelTitle">選擇學習程度</h2>
+  <div class="grid">
+    <div class="tile">
+      <div class="big">🌱 初階</div>
+      <p>生活單字、簡單問候、日常英語。</p>
+      <button onclick="selectLevel('beginner')">開始初階學習</button>
+    </div>
+    <div class="tile">
+      <div class="big">🌼 中階</div>
+      <p>生活對話、短篇閱讀、歌曲欣賞。</p>
+      <button onclick="selectLevel('intermediate')">開始中階學習</button>
+    </div>
+    <div class="tile">
+      <div class="big">🌳 進階</div>
+      <p>詩歌、文學、文化與生活分享。</p>
+      <button onclick="selectLevel('advanced')">開始進階學習</button>
+    </div>
+  </div>
+</section>
+
+<section id="lessonSection">
+  <h2 id="lessonTitle">今日推薦課程</h2>
+  <div class="grid" id="lessonList"></div>
+</section>
+
+<section id="studySection">
+  <h2 id="studyTitle">我的學習教室</h2>
+  <div id="lessonContent">
+    <p>請先選擇一堂課程，開始今天的學習。</p>
+  </div>
+</section>
+
+<section>
+  <h2 id="gameTitle">🎮 趣味互動練習</h2>
+  <p id="gameIntro">不用擔心答錯，您可以看提示、重新練習。</p>
+  <div id="gameArea">
+    <button onclick="startQuiz()">開始生活英語遊戲</button>
+    <button class="secondary" onclick="startMatch()">開始單字配對</button>
+  </div>
+  <p id="message" aria-live="polite">準備好了嗎？我們一起玩！</p>
+</section>
+
+<section>
+  <h2 id="musicTitle">🎵 聽聽英文</h2>
+  <p id="musicIntro">選擇一個英文句子，聽聽它的發音。可重複播放。</p>
+  <div class="grid">
+    <div class="tile">
+      <h3>Hello, my friend.</h3>
+      <p>你好，我的朋友。</p>
+      <button onclick="speak('Hello, my friend.')">🔊 聽英文</button>
+    </div>
+    <div class="tile">
+      <h3>Today is a beautiful day.</h3>
+      <p>今天是美好的一天。</p>
+      <button onclick="speak('Today is a beautiful day.')">🔊 聽英文</button>
+    </div>
+    <div class="tile">
+      <h3>I enjoy learning.</h3>
+      <p>我喜歡學習。</p>
+      <button onclick="speak('I enjoy learning.')">🔊 聽英文</button>
+    </div>
+  </div>
+  <p class="muted">語音功能使用裝置或瀏覽器提供的語音服務，實際聲音依設備而異。</p>
+</section>
+
+<section>
+  <h2 id="recordTitle">🏆 我的學習歷程</h2>
+  <p id="recordText">每一次練習都值得鼓勵！</p>
+  <div class="progress"><span id="progressBar"></span></div>
+  <p id="progressText">已完成 0 堂課</p>
+  <p id="favoriteText">收藏課程：0 堂</p>
+  <button onclick="showRecords()">查看學習紀錄</button>
+  <button class="secondary" onclick="exportRecords()">匯出學習紀錄</button>
+  <button class="secondary" onclick="clearRecords()">清除本機紀錄</button>
+  <div id="recordList" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2 id="teacherTitle">👩‍🏫 教師／志工試用紀錄</h2>
+  <p>請教師或志工記錄課堂觀察。請勿填寫身分證號、病歷或其他敏感個人資料。</p>
+  <label>試用日期：</label>
+  <input type="date" id="trialDate">
+  <label>課程或活動：</label>
+  <input id="trialLesson" placeholder="例如：生活英語第一課">
+  <label>觀察及建議：</label>
+  <textarea id="trialNote" placeholder="例如：字體清楚、語音速度適中、需要更多操作示範……"></textarea>
+  <button onclick="saveTrial()">儲存試用回饋</button>
+  <div id="trialMessage" aria-live="polite"></div>
+</section>
+
+<footer>
+  高齡者百寶箱 Pilot v1.0<br>
+  讓學習成為生活中的美好陪伴。<br>
+  本試用版的紀錄儲存在目前使用的裝置瀏覽器。
+</footer>
+</main>
+
+<script>
+const translations={
+zh:{
+title:"高齡者百寶箱",subtitle:"一起學習英語、閱讀文學，享受美好生活",
+welcome:"歡迎來到學習百寶箱！",welcomeText:"每天學一點點，就是很棒的進步。沒有考試壓力，可以隨時休息、重來。",
+language:"選擇介面語言：",level:"選擇學習程度",
+lesson:"今日推薦課程",study:"我的學習教室",game:"趣味互動練習",
+music:"聽聽英文",record:"我的學習歷程",teacher:"教師／志工試用紀錄"
+},
+en:{
+title:"Learning Treasure Box",subtitle:"Enjoy English, literature and lifelong learning",
+welcome:"Welcome to your learning treasure box!",welcomeText:"A little learning every day is wonderful progress. No tests and no pressure. Take a break whenever you like.",
+language:"Choose language:",level:"Choose your level",
+lesson:"Recommended Lessons",study:"My Classroom",game:"Fun Activities",
+music:"Listen to English",record:"My Learning Journey",teacher:"Teacher / Volunteer Feedback"
+},
+de:{
+title:"Lern-Schatzkiste",subtitle:"Englisch, Literatur und lebenslanges Lernen",
+welcome:"Willkommen in Ihrer Lern-Schatzkiste!",welcomeText:"Jeden Tag ein bisschen lernen ist ein schöner Fortschritt. Kein Prüfungsdruck. Machen Sie jederzeit eine Pause.",
+language:"Sprache wählen:",level:"Lernstufe wählen",
+lesson:"Empfohlene Lektionen",study:"Mein Lernzimmer",game:"Spielerische Übungen",
+music:"Englisch hören",record:"Mein Lernweg",teacher:"Rückmeldung für Lehrkräfte"
+},
+ja:{
+title:"学びの宝箱",subtitle:"英語と文学を楽しく学びましょう",
+welcome:"学びの宝箱へようこそ！",welcomeText:"毎日少しずつ学ぶことが素晴らしい進歩です。試験のプレッシャーはありません。いつでも休憩できます。",
+language:"言語を選択：",level:"学習レベルを選択",
+lesson:"おすすめのレッスン",study:"わたしの教室",game:"楽しい練習",
+music:"英語を聞く",record:"学習の記録",teacher:"先生・ボランティアの感想"
+}
+};
+
+const lessons={
+beginner:[
+{id:"b1",title:"第一課：友善的問候",en:"Friendly Greetings",words:[
+["Hello","你好"],["Good morning","早安"],["Thank you","謝謝"],["How are you?","你好嗎？"]
+],sentence:"Hello! How are you?",meaning:"你好！你最近好嗎？"},
+{id:"b2",title:"第二課：我的家庭",en:"My Family",words:[
+["family","家庭"],["mother","母親"],["father","父親"],["love","愛"]
+],sentence:"I love my family.",meaning:"我愛我的家人。"},
+{id:"b3",title:"第三課：美好的一天",en:"A Beautiful Day",words:[
+["sun","太陽"],["flower","花"],["happy","快樂"],["beautiful","美麗的"]
+],sentence:"Today is a beautiful day.",meaning:"今天是美好的一天。"}
+],
+intermediate:[
+{id:"i1",title:"第一課：咖啡時光",en:"A Cup of Coffee",words:[
+["coffee","咖啡"],["morning","早晨"],["together","一起"],["conversation","談話"]
+],sentence:"Would you like a cup of coffee?",meaning:"您想喝一杯咖啡嗎？"},
+{id:"i2",title:"第二課：美好的回憶",en:"Beautiful Memories",words:[
+["memory","回憶"],["childhood","童年"],["garden","花園"],["remember","記得"]
+],sentence:"I remember my childhood.",meaning:"我記得我的童年。"},
+{id:"i3",title:"第三課：生活中的幸福",en:"Happiness in Life",words:[
+["happiness","幸福"],["friendship","友誼"],["smile","微笑"],["peace","平靜"]
+],sentence:"Happiness is found in small things.",meaning:"幸福常藏在生活的小事之中。"}
+],
+advanced:[
+{id:"a1",title:"第一課：Robert Frost 的詩",en:"The Poetry of Robert Frost",words:[
+["poetry","詩歌"],["nature","自然"],["choice","選擇"],["journey","旅程"]
+],sentence:"Poetry helps us see the world differently.",meaning:"詩歌幫助我們用不同的眼光看世界。"},
+{id:"a2",title:"第二課：莎士比亞與人生",en:"Shakespeare and Life",words:[
+["wisdom","智慧"],["theatre","劇場"],["character","人物"],["human","人性的"]
+],sentence:"Literature helps us understand people.",meaning:"文學幫助我們理解人。"},
+{id:"a3",title:"第三課：詩與記憶",en:"Poetry and Memory",words:[
+["memory","記憶"],["emotion","情感"],["rhythm","韻律"],["imagination","想像力"]
+],sentence:"A poem can bring back a memory.",meaning:"一首詩可以喚起一段回憶。"}
+]
+};
+
+let currentLevel="beginner";
+let currentLanguage="zh";
+let currentLesson=null;
+let completed=JSON.parse(localStorage.getItem("seniorCompleted")||"[]");
+let favorites=JSON.parse(localStorage.getItem("seniorFavorites")||"[]");
+let trials=JSON.parse(localStorage.getItem("seniorTrials")||"[]");
+
+function changeLanguage(){
+ currentLanguage=document.getElementById("language").value;
+ const t=translations[currentLanguage];
+ document.getElementById("siteTitle").textContent=t.title;
+ document.getElementById("siteSubtitle").textContent=t.subtitle;
+ document.getElementById("welcomeTitle").textContent=t.welcome;
+ document.getElementById("welcomeText").textContent=t.welcomeText;
+ document.getElementById("languageLabel").textContent=t.language;
+ document.getElementById("levelTitle").textContent=t.level;
+ document.getElementById("lessonTitle").textContent=t.lesson;
+ document.getElementById("studyTitle").textContent=t.study;
+ document.getElementById("gameTitle").textContent="🎮 "+t.game;
+ document.getElementById("musicTitle").textContent="🎵 "+t.music;
+ document.getElementById("recordTitle").textContent="🏆 "+t.record;
+ document.getElementById("teacherTitle").textContent="👩‍🏫 "+t.teacher;
+}
+
+function selectLevel(level){
+ currentLevel=level;
+ renderLessons();
+ document.getElementById("lessonSection").scrollIntoView({behavior:"smooth"});
+}
+function renderLessons(){
+ const area=document.getElementById("lessonList");
+ area.innerHTML="";
+ lessons[currentLevel].forEach(l=>{
+  const div=document.createElement("div");
+  div.className="tile";
+  const h=document.createElement("h3");h.textContent=l.title;
+  const p=document.createElement("p");p.textContent=l.en;
+  const b=document.createElement("button");
+  b.textContent="開始學習";
+  b.onclick=()=>openLesson(l);
+  const f=document.createElement("button");
+  f.className="secondary";
+  f.textContent=favorites.includes(l.id)?"★ 已收藏":"☆ 收藏課程";
+  f.onclick=()=>toggleFavorite(l.id);
+  div.append(h,p,b,f);area.appendChild(div);
+ });
+}
+function openLesson(lesson){
+ currentLesson=lesson;
+ const area=document.getElementById("lessonContent");
+ area.innerHTML="";
+ const title=document.createElement("h3");title.textContent=lesson.title;
+ const en=document.createElement("p");en.textContent=lesson.en;
+ area.append(title,en);
+ const intro=document.createElement("p");
+ intro.textContent="今天我們輕鬆學習幾個英文單字。請按下朗讀按鈕，慢慢聽、慢慢說。";
+ area.append(intro);
+ lesson.words.forEach(w=>{
+  const box=document.createElement("div");box.className="tile";
+  const word=document.createElement("div");word.className="word";word.textContent=w[0];
+  const meaning=document.createElement("p");meaning.textContent=w[1];
+  const speakButton=document.createElement("button");
+  speakButton.textContent="🔊 聽發音";
+  speakButton.onclick=()=>speak(w[0]);
+  box.append(word,meaning,speakButton);area.append(box);
+ });
+ const sent=document.createElement("div");sent.className="tile";
+ const sh=document.createElement("h3");sh.textContent="今天的句子";
+ const st=document.createElement("p");st.className="word";st.textContent=lesson.sentence;
+ const sm=document.createElement("p");sm.textContent=lesson.meaning;
+ const sb=document.createElement("button");sb.textContent="🔊 聽完整句子";
+ sb.onclick=()=>speak(lesson.sentence);
+ const done=document.createElement("button");done.className="gold";
+ done.textContent="✓ 我完成今天的課程";
+ done.onclick=()=>completeLesson(lesson.id);
+ sent.append(sh,st,sm,sb,done);area.append(sent);
+ area.scrollIntoView({behavior:"smooth"});
+}
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("目前的瀏覽器不支援語音朗讀，請改用其他瀏覽器。");return;
+ }
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="en-US";utterance.rate=0.8;
+ window.speechSynthesis.speak(utterance);
+}
+function completeLesson(id){
+ if(!completed.includes(id))completed.push(id);
+ localStorage.setItem("seniorCompleted",JSON.stringify(completed));
+ updateProgress();
+ document.getElementById("message").textContent="太棒了！您完成了一堂課。請給自己一個掌聲！👏";
+}
+function toggleFavorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("seniorFavorites",JSON.stringify(favorites));
+ renderLessons();updateProgress();
+}
+const quiz=[
+{q:"Hello 的意思是什麼？",options:["你好","再見","謝謝"],answer:0,tip:"這是最常用的友善問候語。"},
+{q:"Thank you 的意思是什麼？",options:["早安","謝謝","晚安"],answer:1,tip:"當別人幫助您時，可以說這句話。"},
+{q:"Good morning 通常在什麼時候使用？",options:["早上","晚上","午夜"],answer:0,tip:"Morning 就是早晨。"},
+{q:"Apple 是什麼水果？",options:["香蕉","蘋果","橘子"],answer:1,tip:"它通常是紅色或綠色的水果。"},
+{q:"Friend 的意思是什麼？",options:["老師","家人","朋友"],answer:2,tip:"我們可以和 friend 一起聊天。"}
+];
+let quizIndex=0,quizScore=0;
+function startQuiz(){
+ quizIndex=0;quizScore=0;showQuiz();
+}
+function showQuiz(){
+ const q=quiz[quizIndex];
+ const area=document.getElementById("gameArea");area.innerHTML="";
+ const h=document.createElement("h3");h.textContent=`第 ${quizIndex+1} 題：${q.q}`;
+ area.append(h);
+ q.options.forEach((o,i)=>{
+  const b=document.createElement("button");b.className="option";b.textContent=o;
+  b.onclick=()=>{
+   if(i===q.answer){
+    quizScore++;document.getElementById("message").textContent="答對了！非常棒！🌷";
+   }else{
+    document.getElementById("message").textContent="沒關係，我們一起看看提示："+q.tip;
+   }
+   const next=document.createElement("button");
+   next.textContent=quizIndex===quiz.length-1?"完成遊戲":"下一題";
+   next.onclick=()=>{
+    quizIndex++;
+    if(quizIndex<quiz.length)showQuiz();
+    else{
+     area.innerHTML=`<h3>練習完成！</h3><p>您答對 ${quizScore} 題。</p><p>每一次練習都是進步！</p>`;
+     const again=document.createElement("button");again.textContent="再玩一次";again.onclick=startQuiz;area.append(again);
+     document.getElementById("message").textContent="謝謝您一起學習！";
+    }
+   };
+   area.append(next);
+   area.querySelectorAll(".option").forEach(x=>x.disabled=true);
+  };
+  area.append(b);
+ });
+ const hint=document.createElement("button");hint.className="secondary";
+ hint.textContent="💡 看提示";
+ hint.onclick=()=>document.getElementById("message").textContent=q.tip;
+ area.append(hint);
+}
+function startMatch(){
+ const pairs=[["Apple","蘋果"],["Book","書本"],["Flower","花"],["Friend","朋友"]];
+ let html="<h3>請選擇英文與中文的配對</h3>";
+ pairs.forEach((p,i)=>{
+  html+=`<div class="tile"><p><strong>${p[0]}</strong></p><select id="match${i}"><option value="">請選擇</option>${pairs.map(x=>`<option value="${x[1]}">${x[1]}</option>`).join("")}</select></div>`;
+ });
+ html+='<button onclick="checkMatch()">檢查配對</button>';
+ document.getElementById("gameArea").innerHTML=html;
+ document.getElementById("message").textContent="慢慢選擇，不需要趕時間。";
+}
+function checkMatch(){
+ const pairs=[["Apple","蘋果"],["Book","書本"],["Flower","花"],["Friend","朋友"]];
+ let score=0;
+ pairs.forEach((p,i)=>{if(document.getElementById("match"+i).value===p[1])score++});
+ document.getElementById("message").textContent=`您完成了配對！答對 ${score} 組。繼續加油！`;
+}
+function updateProgress(){
+ const total=9;
+ const pct=Math.min(100,completed.length/total*100);
+ document.getElementById("progressBar").style.width=pct+"%";
+ document.getElementById("progressText").textContent=`已完成 ${completed.length} 堂課`;
+ document.getElementById("favoriteText").textContent=`收藏課程：${favorites.length} 堂`;
+}
+function showRecords(){
+ const area=document.getElementById("recordList");area.innerHTML="";
+ const h=document.createElement("h3");h.textContent="已完成課程";
+ area.append(h);
+ if(!completed.length){area.append(document.createTextNode("目前還沒有完成紀錄，歡迎開始第一堂課！"));return}
+ completed.forEach(id=>{
+  const l=Object.values(lessons).flat().find(x=>x.id===id);
+  if(l){const p=document.createElement("p");p.textContent="✓ "+l.title;area.append(p)}
+ });
+}
+function saveTrial(){
+ const date=document.getElementById("trialDate").value;
+ const lesson=document.getElementById("trialLesson").value.trim();
+ const note=document.getElementById("trialNote").value.trim();
+ if(!date||!lesson||!note){alert("請填寫日期、課程及觀察內容。");return}
+ trials.push({date,lesson,note});
+ localStorage.setItem("seniorTrials",JSON.stringify(trials));
+ document.getElementById("trialMessage").textContent="已儲存這次試用回饋，謝謝您的協助！";
+ document.getElementById("trialLesson").value="";
+ document.getElementById("trialNote").value="";
+}
+function exportRecords(){
+ const data={completed,favorites,trials,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="senior-learning-records.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function clearRecords(){
+ if(!confirm("確定清除這台裝置上的學習紀錄及試用回饋嗎？"))return;
+ completed=[];favorites=[];trials=[];
+ ["seniorCompleted","seniorFavorites","seniorTrials"].forEach(k=>localStorage.removeItem(k));
+ updateProgress();showRecords();
+ document.getElementById("trialMessage").textContent="本機紀錄已清除。";
+}
+renderLessons();updateProgress();
+document.getElementById("trialDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
